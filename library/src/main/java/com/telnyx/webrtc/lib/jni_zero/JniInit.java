@@ -2,12 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package org.jni_zero;
+package com.telnyx.webrtc.lib.jni_zero;
 
 import java.util.Collections;
 
 /** Used by jni_zero.cc. */
-@JNINamespace("jni_zero")
+@JNINamespace("com_telnyx_webrtc_lib_jni_zero")
 public class JniInit {
     @CalledByNative
     private static Object[] init() {

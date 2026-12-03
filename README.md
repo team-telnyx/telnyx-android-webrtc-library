@@ -32,7 +32,7 @@ Add the below dependency to your **module**'s `build.gradle` file:
 
 ```kotlin
 dependencies {
-    implementation("com.telnyx.webrtc.lib:library:1.1.0")
+    implementation("com.telnyx.webrtc.lib:library:1.2.0")
 }
 ```
 
@@ -104,3 +104,23 @@ tools_webrtc/android/build_aar.py
 ```
 
 Google's WebRTC pre-compiled library with package name `com.example` will be now available in file `libwebrtc.aar`
+
+#### Renaming `org.jni_zero` (required since WebRTC M144)
+
+Since WebRTC M144 the native library also requires the 17 `org.jni_zero.*` runtime classes (annotations and the `JniInit` bootstrap class used by `JNI_OnLoad`). Without them the app crashes at startup with `ClassNotFoundException: org.jni_zero.JniInit` and SIGTRAP in `JNI_OnLoad`. They must be renamed too, otherwise the AAR will collide with other WebRTC distributions (e.g. LiveKit's `io.github.webrtc-sdk:android`) that ship the same classes.
+
+After the `org.webrtc` steps above, do the following in the WebRTC checkout (`src/`):
+
+1. Move `third_party/jni_zero/java/src/org/jni_zero` → `third_party/jni_zero/java/src/com/telnyx/webrtc/lib/jni_zero` (keep the `internal/` subpackage) and update the `package` declarations in all 17 files.
+2. In `JniInit.java` set `@JNINamespace("com_telnyx_webrtc_lib_jni_zero")` — this annotation maps to a C++ namespace, so it must be a valid C++ identifier (no dots).
+3. In `third_party/jni_zero/BUILD.gn` update all source paths from `java/src/org/jni_zero/...` to `java/src/com/telnyx/webrtc/lib/jni_zero/...`.
+4. In `third_party/jni_zero/proxy.py` change the `GEN_JNI` package default (`'org/jni_zero'` → `'com/telnyx/webrtc/lib/jni_zero'`) and the `should_prefix_package('org.jni_zero', ...)` call.
+5. Update `third_party/jni_zero/proguard.flags` and `checkdiscard_proguard.flags` (`@org.jni_zero.*` → `@com.telnyx.webrtc.lib.jni_zero.*`).
+6. Update the code generators: `third_party/jni_zero/codegen/placeholder_gen_jni_java.py` (`import org.jni_zero.internal.NullUnmarked`) and `third_party/jni_zero/codegen/proxy_impl_java.py` (`JavaClass('org/jni_zero/...')` entries).
+7. In `third_party/jni_zero/jni_zero.cc` qualify the `Java_JniInit_init` / `Java_JniInit_crashIfMultiplexingMisaligned` references with the new namespace.
+
+Then rebuild the `.so` for each ABI as usual. Verify with:
+```
+strings libjingle_peerconnection_so.so | grep -c "org/jni_zero"   # expect 0
+strings libjingle_peerconnection_so.so | grep -c "com/telnyx/webrtc/lib/jni_zero/JniInit"   # expect 1
+```

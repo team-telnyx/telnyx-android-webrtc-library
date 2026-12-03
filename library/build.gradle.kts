@@ -10,7 +10,7 @@ plugins {
 }
 
 val getVersionName = {
-    "1.1.0"
+    "1.2.0"
 }
 
 // Function to read properties from local.properties file
@@ -416,8 +416,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Keep rules for consumer apps with R8/minification: the bundled
-        // .so files reference org.jni_zero classes that have no Java call
-        // sites (see consumer-rules.pro).
+        // .so files reference com.telnyx.webrtc.lib.jni_zero classes that
+        // have no Java call sites (see consumer-rules.pro).
         consumerProguardFiles("consumer-rules.pro")
     }
 
