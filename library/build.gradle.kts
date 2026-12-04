@@ -446,9 +446,26 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.material)
 
-    implementation(libs.slf4j)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+}
+// JitPack publication: JitPack runs `publishToMavenLocal` and picks up this publication.
+// components.release is not reliably available for Android library modules across AGP versions,
+// so declare artifacts explicitly instead of using a software component.
+afterEvaluate {
+    publishing {
+        publications {
+            create<MavenPublication>("jitpack") {
+                groupId = "com.telnyx.webrtc.lib"
+                artifactId = "library"
+                version = getVersionName()
+                pom.packaging = "aar"
+                artifact(tasks.named("bundleReleaseAar"))
+                artifact(tasks.named("sourcesJar"))
+                artifact(tasks.named("javadocJar"))
+            }
+        }
+    }
 }
