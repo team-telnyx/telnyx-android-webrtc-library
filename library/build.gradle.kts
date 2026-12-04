@@ -446,7 +446,6 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.material)
 
-    implementation(libs.slf4j)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
@@ -462,6 +461,7 @@ afterEvaluate {
                 groupId = "com.telnyx.webrtc.lib"
                 artifactId = "library"
                 version = getVersionName()
+                pom.packaging = "aar"
                 artifact(tasks.named("bundleReleaseAar"))
                 artifact(tasks.named("sourcesJar"))
                 artifact(tasks.named("javadocJar"))
